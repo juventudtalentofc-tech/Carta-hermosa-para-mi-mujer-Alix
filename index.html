@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Amor • Mensajes Especiales</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ios-bg: #f2f2f7;
+            --ios-card: #ffffff;
+            --ios-text: #1d1d1f;
+            --ios-subtext: #8e8e93;
+            --ios-blue: #007aff;
+            --ios-pink: #ff2d55;
+            --ios-purple: #af52de;
+            --ios-gradient: linear-gradient(135deg, #ff2d55 0%, #af52de 50%, #007aff 100%);
+            --love-gradient: linear-gradient(135deg, #ff6b8b 0%, #ff2d55 50%, #af52de 100%);
+            --ios-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --ios-shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --ios-radius: 24px;
+            --ios-radius-sm: 18px;
+            --safe-area: env(safe-area-inset-top, 20px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ios-bg);
+            color: var(--ios-text);
+        }
+
+        /* Pantalla de carga */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--love-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 2000;
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out;
+        }
+
+        .loading-content {
+            text-align: center;
+            padding: 40px;
+            max-width: 400px;
+        }
+
+        .loading-heart {
+            font-size: 80px;
+            color: white;
+            margin-bottom: 30px;
+            animation: heartbeat 1.5s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .loading-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 42px;
+            color: white;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+
+        .loading-subtext {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Marco del iPhone */
+        .iphone-frame {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            pointer-events: none;
+            z-index: 1000;
+            border-radius: 40px;
+            box-shadow: 
+                inset 0 0 0 1px rgba(0,0,0,0.1),
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 12px #1d1d1f,
+                0 0 0 14px #8e8e93;
+        }
+
+        .iphone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 30px;
+            background-color: #1d1d1f;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 1001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notch-content {
+            width: 70px;
+            height: 5px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+
+        /* Barra de estado iOS */
+        .ios-status-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            height: 44px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ios-text);
+            z-index: 999;
+            border-top-left-radius: 40px;
+            border-top-right-radius: 40px;
+            padding-top: var(--safe-area);
+            opacity: 0;
+            transition: opacity 0.5s ease 1.5s;
+        }
+
+        .ios-time {
+            font-weight: 700;
+        }
+
+        /* Contenedor principal */
+        #mainContent {
+            position: fixed;
+            top: 44px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            height: calc(100% - 44px);
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease 1.5s;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            background-color: var(--ios-bg);
+        }
+
+        /* Encabezado */
+        .main-header {
+            padding: 40px 24px 30px;
+            text-align: center;
+            background: var(--love-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .main-header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 52px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .main-header p {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--ios-subtext);
+        }
+
+        /* Contador de mensajes */
+        .message-counter {
+            display: inline-block;
+            background-color: rgba(255, 45, 85, 0.1);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ios-pink);
+            box-shadow: var(--ios-shadow);
+            margin-top: 15px;
+            border: 1px solid rgba(255, 45, 85, 0.2);
+        }
+
+        /* Contenedor de mensajes */
+        .messages-container {
+            height: calc(100% - 200px);
+            overflow-y: auto;
+            padding: 0 20px 100px;
+            scroll-behavior: smooth;
+        }
+
+        /* Estilos de scroll */
+        .messages-container::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: var(--ios-pink);
+            border-radius: 10px;
+        }
+
+        /* Tarjetas de mensajes */
+        .message-card {
+            background: var(--ios-card);
+            border-radius: var(--ios-radius);
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--ios-shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        .message-card.revealed {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .message-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--ios-shadow-lg);
+        }
+
+        /* Decoración de tarjeta */
+        .card-decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--love-gradient);
+            opacity: 0.03;
+            filter: blur(20px);
+            z-index: 1;
+        }
+
+        .card-decoration-1 {
+            top: -50px;
+            right: -50px;
+        }
+
+        .card-decoration-2 {
+            bottom: -50px;
+            left: -50px;
+        }
+
+        /* Número de mensaje */
+        .message-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: rgba(255, 45, 85, 0.15);
+            z-index: 2;
+        }
+
+        /* Contenido del mensaje */
+        .message-content {
+            position: relative;
+            z-index: 3;
+        }
+
+        .message-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            line-height: 1.7;
+            color: var(--ios-text);
+            margin-bottom: 25px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .message-text::first-letter {
+            font-size: 36px;
+            color: var(--ios-pink);
+            font-weight: 700;
+            float: left;
+            line-height: 0.8;
+            margin-right: 10px;
+            margin-top: 8px;
+        }
+
+        /* Firma del mensaje */
+        .message-signature {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 3;
+        }
+
+        .signature-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: var(--ios-pink);
+            font-weight: 600;
+        }
+
+        .signature-date {
+            font-size: 14px;
+            color: var(--ios-subtext);
+            letter-spacing: 1px;
+        }
+
+        /* Icono de corazón en cada mensaje */
+        .message-heart {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            color: rgba(255, 45, 85, 0.1);
+            font-size: 24px;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .message-card:hover .message-heart {
+            color: rgba(255, 45, 85, 0.3);
+            transform: scale(1.2);
+        }
+
+        /* Footer */
+        .ios-footer {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 24px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+            text-align: center;
+        }
+
+        .footer-content {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ios-text);
+        }
+
+        .heart-beat {
+            color: var(--ios-pink);
+            display: inline-block;
+            animation: heartbeat 1.2s infinite;
+            margin: 0 8px;
+        }
+
+        /* Botón flotante */
+        .floating-action {
+            position: fixed;
+            bottom: 90px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--love-gradient);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(255, 45, 85, 0.3);
+            cursor: pointer;
+            z-index: 997;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 15px 40px rgba(255, 45, 85, 0.4);
+        }
+
+        /* Efecto de partículas */
+        .love-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .iphone-frame, .ios-status-bar, #mainContent, .ios-footer {
+                border-radius: 0;
+            }
+            
+            .iphone-frame {
+                box-shadow: none;
+            }
+            
+            .main-header h1 {
+                font-size: 44px;
+            }
+            
+            .message-text {
+                font-size: 20px;
+            }
+            
+            .signature-name {
+                font-size: 24px;
+            }
+            
+            .messages-container {
+                padding: 0 15px 100px;
+            }
+            
+            .message-card {
+                padding: 24px;
+            }
+        }
+
+        /* Animación de revelación */
+        @keyframes revealCard {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de carga inicial -->
+    <div id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-heart">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="loading-text">Para Mi Amor</div>
+            <div class="loading-subtext">Cargando mensajes especiales...</div>
+        </div>
+    </div>
+
+    <!-- Marco del iPhone -->
+    <div class="iphone-frame">
+        <div class="iphone-notch">
+            <div class="notch-content"></div>
+        </div>
+    </div>
+
+    <!-- Barra de estado iOS -->
+    <div class="ios-status-bar" id="statusBar">
+        <span class="ios-time" id="currentTime">9:41</span>
+        <span>Mensajes de Amor</span>
+        <div>
+            <i class="fas fa-signal" style="margin-right: 5px;"></i>
+            <i class="fas fa-wifi" style="margin-right: 5px;"></i>
+            <i class="fas fa-battery-three-quarters"></i>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div id="mainContent">
+        <!-- Encabezado -->
+        <header class="main-header">
+            <h1>Para Mi Amor</h1>
+            <p>Una colección de mensajes escritos desde el corazón</p>
+            <div class="message-counter" id="messageCounter">12 mensajes especiales</div>
+        </header>
+
+        <!-- Contenedor de mensajes -->
+        <div class="messages-container" id="messagesContainer">
+            <!-- Los mensajes se cargarán aquí dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Partículas de amor -->
+    <div class="love-particles" id="particles"></div>
+
+    <!-- Botón flotante -->
+    <button class="floating-action" id="newMessageBtn">
+        <i class="fas fa-heart"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="ios-footer">
+        <div class="footer-content">
+            Hecho con <span class="heart-beat"><i class="fas fa-heart"></i></span> para la mujer de mis sueños para alix
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los mensajes
+        const loveMessages = [
+            {
+                id: 1,
+                text: "A veces me detengo a pensar en lo afortunado que soy por tenerte. Tu amor me transformó en una mejor persona. Eres mi refugio seguro, mi paz en la tormenta, mi hogar donde quiera que estemos.",
+                author: "Tu compañero de vida",
+                date: "Eternamente"
+            },
+            {
+                id: 2,
+                text: "Cada mañana al despertar, lo primero que agradezco es tenerte en mi vida. Tu sonrisa es el sol que ilumina mis días y tu amor es el aire que necesito para respirar. Eres mi todo.",
+                author: "Tu hombre feliz",
+                date: "Por siempre"
+            },
+            {
+                id: 3,
+                text: "Si pudiera describir el amor, te mostraría nuestro reflejo en el espejo. Juntos somos más fuertes, más felices, más completos. Contigo descubrí el verdadero significado de la palabra 'hogar'.",
+                author: "Tu alma gemela",
+                date: "Infinitamente"
+            },
+            {
+                id: 4,
+                text: "Recuerdo cada instante a tu lado como si fuera una joya preciosa. Tu risa, tus abrazos, tus miradas... cada detalle tuyo está grabado en mi corazón para siempre.",
+                author: "Tu eterno admirador",
+                date: "Sin fin"
+            },
+            {
+                id: 5,
+                text: "El universo conspiró para que nuestros caminos se cruzaran. De todos los destinos posibles, el mío era encontrarte a ti. Eres mi milagro, mi bendición, mi razón de ser.",
+                author: "Tu destino",
+                date: "Desde siempre"
+            },
+            {
+                id: 6,
+                text: "En tus ojos encontré el cielo. En tu sonrisa, la felicidad. En tu amor, la paz que tanto buscaba. Eres la respuesta a todas mis preguntas, la solución a todas mis dudas.",
+                author: "Tu confidente",
+                date: "Hasta el final"
+            },
+            {
+                id: 7,
+                text: "Amo la forma en que me miras, como si fuera el hombre más importante del mundo. Amo cómo me haces reír hasta que me duelen las mejillas. Amo todo de ti, absolutamente todo.",
+                author: "Tu gran amor",
+                date: "Por los siglos"
+            },
+            {
+                id: 8,
+                text: "Si el amor fuera un viaje, contigo querría recorrer cada camino. Si fuera un libro, querría leer cada página. Si fuera una canción, querría escucharla en bucle por la eternidad.",
+                author: "Tu compañero de viaje",
+                date: "Siempre juntos"
+            },
+            {
+                id: 9,
+                text: "Hay amores que marcan el alma y tú has dejado una huella imborrable en la mía. Eres el capítulo más hermoso de mi historia, la melodía más dulce de mi canción.",
+                author: "Tu poeta",
+                date: "En cada latido"
+            },
+            {
+                id: 10,
+                text: "Prometo amarte en los días soleados y en los días grises. En la salud y en la enfermedad. En la risa y en las lágrimas. Mi amor por ti es inquebrantable, eterno, infinito.",
+                author: "Tu prometido",
+                date: "Hasta la eternidad"
+            },
+            {
+                id: 11,
+                text: "Eres la mujer que soñé desde niño. La que imaginaba cuando pensaba en el amor verdadero. Contigo, todos mis sueños se hicieron realidad y cada día es mejor que el anterior.",
+                author: "Tu soñador",
+                date: "En cada amanecer"
+            },
+            {
+                id: 12,
+                text: "Si tuviera que elegir entre respirar y amarte, usaría mi último aliento para decirte cuánto te amo. Eres esencial para mí, como el aire para los pulmones y el agua para la vida.",
+                author: "Tu vida",
+                date: "Por siempre tuyo"
+            }
+        ];
+
+        // Elementos del DOM
+        const loadingScreen = document.getElementById('loadingScreen');
+        const statusBar = document.getElementById('statusBar');
+        const mainContent = document.getElementById('mainContent');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const messageCounter = document.getElementById('messageCounter');
+        const newMessageBtn = document.getElementById('newMessageBtn');
+        const currentTime = document.getElementById('currentTime');
+
+        // Actualizar hora
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('es-ES', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+            currentTime.textContent = timeString;
+        }
+
+        // Crear partículas
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const colors = [
+                'rgba(255, 45, 85, 0.1)',
+                'rgba(175, 82, 222, 0.1)',
+                'rgba(0, 122, 255, 0.1)',
+                'rgba(255, 204, 0, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                particle.style.animationDuration = `${15 + Math.random() * 15}s`;
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Renderizar mensajes
+        function renderMessages() {
+            messagesContainer.innerHTML = '';
+            
+            loveMessages.forEach((message, index) => {
+                const messageCard = document.createElement('div');
+                messageCard.className = 'message-card';
+                messageCard.style.animationDelay = `${index * 0.1}s`;
+                
+                // Crear decoración de la tarjeta
+                const decoration1 = document.createElement('div');
+                decoration1.className = 'card-decoration card-decoration-1';
+                
+                const decoration2 = document.createElement('div');
+                decoration2.className = 'card-decoration card-decoration-2';
+                
+                // Número del mensaje
+                const messageNumber = document.createElement('div');
+                messageNumber.className = 'message-number';
+                messageNumber.textContent = `#${message.id}`;
+                
+                // Icono de corazón
+                const messageHeart = document.createElement('div');
+                messageHeart.className = 'message-heart';
+                messageHeart.innerHTML = '<i class="fas fa-heart"></i>';
+                
+                // Contenido del mensaje
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                
+                const messageText = document.createElement('div');
+                messageText.className = 'message-text';
+                messageText.textContent = message.text;
+                
+                // Firma
+                const messageSignature = document.createElement('div');
+                messageSignature.className = 'message-signature';
+                
+                const signatureName = document.createElement('div');
+                signatureName.className = 'signature-name';
+                signatureName.textContent = message.author;
+                
+                const signatureDate = document.createElement('div');
+                signatureDate.className = 'signature-date';
+                signatureDate.textContent = message.date;
+                
+                // Ensamblar
+                messageSignature.appendChild(signatureName);
+                messageSignature.appendChild(signatureDate);
+                
+                messageContent.appendChild(messageText);
+                messageContent.appendChild(messageSignature);
+                
+                messageCard.appendChild(decoration1);
+                messageCard.appendChild(decoration2);
+                messageCard.appendChild(messageNumber);
+                messageCard.appendChild(messageHeart);
+                messageCard.appendChild(messageContent);
+                
+                messagesContainer.appendChild(messageCard);
+                
+                // Revelar tarjeta con retraso
+                setTimeout(() => {
+                    messageCard.classList.add('revealed');
+                }, 100 + (index * 100));
+            });
+            
+            // Actualizar contador
+            messageCounter.textContent = `${loveMessages.length} mensajes especiales`;
+        }
+
+        // Botón de nuevo mensaje
+        function setupNewMessageButton() {
+            newMessageBtn.addEventListener('click', function() {
+                // Efecto visual
+                this.style.transform = 'scale(1.3) rotate(45deg)';
+                this.style.boxShadow = '0 20px 40px rgba(255, 45, 85, 0.5)';
+                
+                // Crear confeti
+                createConfetti();
+                
+                // Restaurar
+                setTimeout(() => {
+                    this.style.transform = 'scale(1) rotate(0)';
+                    this.style.boxShadow = '0 10px 30px rgba(255, 45, 85, 0.3)';
+                }, 300);
+                
+                // Mostrar mensaje aleatorio como nuevo
+                showRandomMessage();
+            });
+        }
+
+        // Crear confeti
+        function createConfetti() {
+            const colors = ['#ff2d55', '#af52de', '#007aff', '#ffcc00', '#34c759'];
+            
+            for (let i = 0; i < 10; i++) {
+                const confetti = document.createElement('div');
+                confetti.innerHTML = '<i class="fas fa-heart"></i>';
+                confetti.style.position = 'fixed';
+                confetti.style.top = '90px';
+                confetti.style.left = '50%';
+                confetti.style.fontSize = `${Math.random() * 20 + 10}px`;
+                confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.zIndex = '1000';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.opacity = '0';
+                confetti.style.transform = 'translateX(-50%)';
+                
+                document.getElementById('mainContent').appendChild(confetti);
+                
+                // Animación
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 2 + Math.random() * 2;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+                
+                let x = 50;
+                let y = 0;
+                let opacity = 1;
+                
+                const animateConfetti = () => {
+                    x += vx;
+                    y += vy;
+                    vy += 0.08; // gravedad
+                    opacity -= 0.02;
+                    
+                    confetti.style.left = `${x}%`;
+                    confetti.style.top = `${y}px`;
+                    confetti.style.opacity = opacity;
+                    confetti.style.transform = `translateX(-50%) rotate(${x * 2}deg)`;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(animateConfetti);
+                    } else {
+                        confetti.remove();
+                    }
+                };
+                
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        // Mostrar mensaje aleatorio
+        function showRandomMessage() {
+            const randomIndex = Math.floor(Math.random() * loveMessages.length);
+            const randomMessage = loveMessages[randomIndex];
+            
+            // Crear mensaje flotante
+            const floatingMessage = document.createElement('div');
+            floatingMessage.style.cssText = `
+                position: fixed;
+                top: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(-20px);
+                background: var(--ios-card);
+                color: var(--ios-text);
+                padding: 15px 25px;
+                border-radius: 20px;
+                font-family: 'Cormorant Garamond', serif;
+                font-size: 16px;
+                z-index: 1000;
+                box-shadow: var(--ios-shadow-lg);
+                max-width: 80%;
+                text-align: center;
+                opacity: 0;
+                border-left: 5px solid var(--ios-pink);
+                animation: floatMessage 3s ease-in-out forwards;
+            `;
+            
+            floatingMessage.textContent = `"${randomMessage.text.substring(0, 80)}..."`;
+            
+            // Añadir animación
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes floatMessage {
+                    0% {
+                        opacity: 0;
+                        transform: translateX(-50%) translateY(-20px);
+                    }
+                    20%, 80% {
+                        opacity: 1;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                    100% {
+                        opacity: 0;
+                        transform: translateX(-50%) translateY(-20px);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.getElementById('mainContent').appendChild(floatingMessage);
+            
+            // Eliminar después
+            setTimeout(() => {
+                floatingMessage.remove();
+                style.remove();
+            }, 3000);
+        }
+
+        // Inicializar
+        function init() {
+            // Actualizar hora
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            // Crear partículas
+            createParticles();
+            
+            // Configurar botón
+            setupNewMessageButton();
+            
+            // Ocultar pantalla de carga después de 3 segundos
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                loadingScreen.style.transform = 'scale(1.1)';
+                
+                // Mostrar contenido principal
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    statusBar.style.opacity = '1';
+                    mainContent.style.opacity = '1';
+                    
+                    // Renderizar mensajes
+                    renderMessages();
+                }, 1500);
+            }, 3000);
+            
+            // Efecto de scroll para revelar mensajes
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observar tarjetas después de renderizar
+            setTimeout(() => {
+                document.querySelectorAll('.message-card').forEach(card => {
+                    observer.observe(card);
+                });
+            }, 3500);
+            
+            // Efecto de latido para el botón flotante
+            setInterval(() => {
+                newMessageBtn.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    newMessageBtn.style.transform = 'scale(1)';
+                }, 300);
+            }, 4000);
+        }
+
+        // Iniciar cuando se cargue el DOM
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
